@@ -1,0 +1,192 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans)}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+.toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:0 0 14px}
+.toolbar label{font-size:12px;color:var(--color-text-secondary)}
+select{font-size:12px;padding:4px 8px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);color:var(--color-text-primary);cursor:pointer}
+input[type=text]{font-size:12px;padding:4px 10px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);color:var(--color-text-primary);width:180px}
+.count{font-size:11px;color:var(--color-text-secondary);margin-left:auto}
+.wrap{overflow-x:auto;border-radius:var(--border-radius-lg);border:0.5px solid var(--color-border-tertiary)}
+table{width:100%;border-collapse:collapse;font-size:12.5px;table-layout:fixed}
+thead tr{background:var(--color-background-secondary)}
+th{padding:10px 12px;text-align:left;font-weight:500;font-size:11px;letter-spacing:.4px;color:var(--color-text-secondary);border-bottom:0.5px solid var(--color-border-tertiary);white-space:nowrap}
+th:nth-child(1){width:14%}
+th:nth-child(2){width:18%}
+th:nth-child(3){width:20%}
+th:nth-child(4){width:20%}
+th:nth-child(5){width:11%}
+th:nth-child(6){width:10%}
+th:nth-child(7){width:7%}
+td{padding:9px 12px;vertical-align:top;border-bottom:0.5px solid var(--color-border-tertiary);color:var(--color-text-primary);line-height:1.45;font-size:12px}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:var(--color-background-secondary)}
+.tag{display:inline-block;padding:2px 7px;border-radius:20px;font-size:10.5px;font-weight:500;white-space:nowrap;margin:1px 2px 1px 0}
+.t-rouge{background:#FCEBEB;color:#791F1F}
+.t-or{background:#FAEEDA;color:#633806}
+.t-vert{background:#EAF3DE;color:#27500A}
+.t-bleu{background:#E6F1FB;color:#0C447C}
+.t-violet{background:#EEEDFE;color:#3C3489}
+.t-teal{background:#E1F5EE;color:#085041}
+.t-gray{background:#F1EFE8;color:#444441}
+.pill-canal{display:inline-block;width:20px;height:20px;border-radius:4px;font-size:10px;font-weight:700;text-align:center;line-height:20px;margin:1px;cursor:default}
+.pf{background:#E8F0FB;color:#0C447C}
+.pi{background:#FCE4EC;color:#72243E}
+.pl{background:#E3F2FD;color:#0C447C}
+.pn{background:#E8F5E9;color:#27500A}
+.ps{background:#FFF9E3;color:#633806}
+.pt{background:#F5F0FF;color:#3C3489}
+.freq{font-size:11.5px;color:var(--color-text-secondary)}
+.grp-label{font-size:10px;font-weight:500;letter-spacing:.6px;text-transform:uppercase;color:var(--color-text-tertiary);padding:6px 12px 4px;background:var(--color-background-tertiary);border-bottom:0.5px solid var(--color-border-tertiary)}
+.hidden{display:none}
+.btn-gen{font-size:11px;padding:3px 8px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-secondary);background:transparent;color:var(--color-text-secondary);cursor:pointer}
+.btn-gen:hover{background:var(--color-background-secondary);color:var(--color-text-primary)}
+</style>
+
+<h2 class="sr-only">Tableau des thématiques de contenu pour la communication d'Ensemble pour le Crès — 47 sujets classés par axe, canal, cible et fréquence</h2>
+
+<div class="toolbar">
+  <label>Axe</label>
+  <select id="fil-axe" onchange="filter()">
+    <option value="">Tous les axes</option>
+    <option value="Gouvernance">Gouvernance</option>
+    <option value="Budget">Budget & finances</option>
+    <option value="Cadre de vie">Cadre de vie</option>
+    <option value="Village vivant">Village vivant</option>
+    <option value="Mobilités">Mobilités</option>
+    <option value="Social">Social & pédagogie</option>
+    <option value="Terrain">Présence terrain</option>
+  </select>
+  <label>Canal</label>
+  <select id="fil-canal" onchange="filter()">
+    <option value="">Tous les canaux</option>
+    <option value="F">Facebook</option>
+    <option value="I">Instagram</option>
+    <option value="L">LinkedIn</option>
+    <option value="N">Newsletter</option>
+  </select>
+  <label>Cible</label>
+  <select id="fil-cible" onchange="filter()">
+    <option value="">Toutes cibles</option>
+    <option value="Seniors">Seniors 65+</option>
+    <option value="Familles">Familles</option>
+    <option value="Actifs">Actifs 30-45</option>
+    <option value="Tous">Tous</option>
+  </select>
+  <input type="text" id="fil-search" placeholder="Rechercher..." oninput="filter()">
+  <span class="count" id="count-label">47 sujets</span>
+</div>
+
+<div class="wrap">
+<table id="main-table">
+<thead>
+<tr>
+  <th>Axe</th>
+  <th>Sujet</th>
+  <th>Angle / message clé</th>
+  <th>Formats suggérés</th>
+  <th>Canaux</th>
+  <th>Cible</th>
+  <th>Fréq.</th>
+</tr>
+</thead>
+<tbody id="tbody"></tbody>
+</table>
+</div>
+
+<script>
+const D=[
+  {axe:"Gouvernance",tag:"t-rouge",sujet:"Compte-rendu conseil municipal",angle:"Ce qui s'est dit, ce qui est resté sans réponse",formats:"Post texte + chiffres clés, thread LinkedIn, NL mensuelle",canaux:["F","I","L","N"],cible:"Tous",freq:"Après chaque CM"},
+  {axe:"Gouvernance",tag:"t-rouge",sujet:"Questions sans réponse du maire",angle:"Poser publiquement la question posée en CM restée sans réponse",formats:"Visuel 'Question du mois', story IG, post FB",canaux:["F","I"],cible:"Tous",freq:"Mensuel"},
+  {axe:"Gouvernance",tag:"t-rouge",sujet:"Refus de retransmission du CM",angle:"Transparence : pourquoi la mairie refuse que les Cressois voient leurs élus débattre",formats:"Post d'explication, article LinkedIn",canaux:["F","L"],cible:"Tous",freq:"1 fois / ponctuel"},
+  {axe:"Gouvernance",tag:"t-rouge",sujet:"Délégations larges au maire",angle:"Ce que peut décider le maire seul, sans vote du conseil",formats:"Infographie, article NL explicatif",canaux:["F","L","N"],cible:"Actifs",freq:"1 fois / ponctuel"},
+  {axe:"Gouvernance",tag:"t-rouge",sujet:"Droits de l'opposition en CM",angle:"Ce à quoi ont droit les élus minoritaires — transparence, documents, parole",formats:"Post pédagogique, article LinkedIn",canaux:["F","L"],cible:"Tous",freq:"1 fois / ponctuel"},
+  {axe:"Gouvernance",tag:"t-rouge",sujet:"Tribune bulletin municipal",angle:"Nos coordonnées + 1 message fort par bulletin",formats:"Texte 1 500 caract. (contrainte mairie)",canaux:["N"],cible:"Tous",freq:"4x / an"},
+  {axe:"Budget",tag:"t-or",sujet:"Arènes — bilan annuel",angle:"Programmation réelle vs promesses : combien d'événements, combien de Cressois",formats:"Post chiffré, article NL, thread LinkedIn",canaux:["F","L","N"],cible:"Tous",freq:"Annuel (juin)"},
+  {axe:"Budget",tag:"t-or",sujet:"Arènes — coût par événement",angle:"6 M€ ÷ nb d'événements cumulés = X € par soirée",formats:"Visuel calculateur, post FB",canaux:["F","I"],cible:"Tous",freq:"Semestriel"},
+  {axe:"Budget",tag:"t-or",sujet:"Arènes — commerces espace Trinquat",angle:"Les 8 cellules commerciales : ouvertes ? fréquentées ? rentables ?",formats:"Reportage photo terrain, post enquête",canaux:["F","I"],cible:"Tous",freq:"Trimestriel"},
+  {axe:"Budget",tag:"t-or",sujet:"Indemnités des élus",angle:"Augmentées au 1er CM. Agents non augmentés au même niveau. Contexte inflation.",formats:"Post chiffré, article LinkedIn technique",canaux:["F","L"],cible:"Actifs",freq:"Ponctuel + sept. 2026"},
+  {axe:"Budget",tag:"t-or",sujet:"Loi transparence salaires (sept. 2026)",angle:"Publication analyse complète des rémunérations communales",formats:"Article NL long, thread LinkedIn, post FB",canaux:["F","L","N"],cible:"Actifs",freq:"1 fois (sept. 2026)"},
+  {axe:"Budget",tag:"t-or",sujet:"Débat d'orientation budgétaire (DOB)",angle:"Ce que dit le DOB sur les investissements : quels projets sont abandonnés ?",formats:"Décryptage NL, post simplifié FB",canaux:["F","L","N"],cible:"Actifs",freq:"Annuel (mars)"},
+  {axe:"Budget",tag:"t-or",sujet:"Taxe foncière",angle:"+3,9 % en 2026 (automatique) — ce que ça représente pour les Cressois",formats:"Post FB vulgarisation, infographie IG",canaux:["F","I"],cible:"Tous",freq:"Automne (avis TF)"},
+  {axe:"Budget",tag:"t-or",sujet:"Que ferait-on avec 6 M€ ?",angle:"Notre contre-proposition chiffrée aux arènes : voirie, lac, logements",formats:"Série IG Partie 1/2/3, article LinkedIn",canaux:["I","L","N"],cible:"Tous",freq:"1 fois (à construire)"},
+  {axe:"Cadre de vie",tag:"t-vert",sujet:"État de la voirie",angle:"Photos terrain des rues défoncées, trottoirs impraticables",formats:"Série photos avant/après, post FB",canaux:["F","I"],cible:"Tous",freq:"Mensuel"},
+  {axe:"Cadre de vie",tag:"t-vert",sujet:"Accessibilité PMR",angle:"Trottoirs, pentes, stationnement sauvage : se déplacer en fauteuil au Crès",formats:"Micro-trottoir vidéo, reportage photo",canaux:["F","I"],cible:"Seniors",freq:"Trimestriel"},
+  {axe:"Cadre de vie",tag:"t-vert",sujet:"Lac du Crès",angle:"Le seul poumon vert (2 ha) : entretien, propreté, accès, biodiversité",formats:"Photos terrain, post enquête, balade",canaux:["F","I"],cible:"Tous",freq:"Mensuel (été++)"},
+  {axe:"Cadre de vie",tag:"t-vert",sujet:"Salaison — état des berges",angle:"Berges négligées, crottes, pollution, entretien insuffisant",formats:"Photos terrain, article NL avec data SYMBO",canaux:["F","I","N"],cible:"Tous",freq:"Mensuel"},
+  {axe:"Cadre de vie",tag:"t-vert",sujet:"Végétalisation & îlots de fraîcheur",angle:"Le béton a remplacé la verdure — que fait la mairie ?",formats:"Avant/après photo, post saison chaude",canaux:["F","I"],cible:"Tous",freq:"Printemps/été"},
+  {axe:"Cadre de vie",tag:"t-vert",sujet:"Propreté & incivilités",angle:"Ramassage poubelles, crottes, bruits de motos : ce que vivent les Cressois",formats:"Micro-trottoir, post réaction",canaux:["F","I"],cible:"Tous",freq:"Mensuel"},
+  {axe:"Cadre de vie",tag:"t-vert",sujet:"Éclairage public",angle:"Zones mal éclairées, pannes non réparées : sécurité des piétons",formats:"Photos nocturnes, post interpellation",canaux:["F"],cible:"Tous",freq:"Ponctuel"},
+  {axe:"Cadre de vie",tag:"t-vert",sujet:"Seniorialie / résidence mixte",angle:"Jeunes + seniors dans le même immeuble : faisable ? Quelles conditions ?",formats:"Série pédagogique, article NL, LinkedIn",canaux:["F","L","N"],cible:"Seniors",freq:"Selon avancement projet"},
+  {axe:"Village vivant",tag:"t-violet",sujet:"Relais associations",angle:"Annoncer leurs événements, couvrir le jour J, republier après",formats:"Post annonce + post photo post-event",canaux:["F","I"],cible:"Tous",freq:"Hebdo (selon agenda)"},
+  {axe:"Village vivant",tag:"t-violet",sujet:"Marché du dimanche",angle:"25 ans d'histoire — présence, portraits de commerçants, animation",formats:"Reels courts, stories, portraits",canaux:["I","F"],cible:"Tous",freq:"Mensuel"},
+  {axe:"Village vivant",tag:"t-violet",sujet:"Nocturne des Pointes",angle:"Événement créé l'an passé — présence et relais sistématique",formats:"Photos, vidéo ambiance, post avant/pendant/après",canaux:["F","I"],cible:"Tous",freq:"Annuel"},
+  {axe:"Village vivant",tag:"t-violet",sujet:"Commerces de proximité",angle:"Portraits de commerçants, fléchage, soutien à l'économie locale",formats:"Portrait vidéo, post présentation",canaux:["F","I"],cible:"Tous",freq:"Bimensuel"},
+  {axe:"Village vivant",tag:"t-violet",sujet:"Vie associative sportive",angle:"Clubs, bénévoles, résultats — valoriser sans être la mairie",formats:"Photo match/entraînement, post résultat",canaux:["F","I"],cible:"Familles",freq:"Hebdo (sport)"},
+  {axe:"Village vivant",tag:"t-violet",sujet:"Agenda convivialité interne",angle:"Photos des moments de groupe (café, pique-nique au lac) — montrer l'équipe humaine",formats:"Photo informelle, story IG",canaux:["I","F"],cible:"Tous",freq:"Mensuel"},
+  {axe:"Village vivant",tag:"t-violet",sujet:"Prescripteurs / portraits d'habitants",angle:"Cressois remarquables : sportifs, artisans, anciens. Leur regard sur la commune.",formats:"Vidéo portrait 1–2 min, post FB",canaux:["F","I"],cible:"Tous",freq:"Bimensuel"},
+  {axe:"Village vivant",tag:"t-violet",sujet:"Événements municipaux officiels",angle:"Présence aux cérémonies, fêtes, remises de prix — sans posture politique",formats:"Photo sobre, post de présence",canaux:["F"],cible:"Seniors",freq:"Selon agenda"},
+  {axe:"Mobilités",tag:"t-bleu",sujet:"Pistes cyclables",angle:"Continuité, sécurité, état réel des pistes — photos + comparaison promesses",formats:"Carte annotée, photo terrain, série IG",canaux:["F","I"],cible:"Familles",freq:"Trimestriel"},
+  {axe:"Mobilités",tag:"t-bleu",sujet:"Stationnement anarchique",angle:"Voitures sur trottoirs bloquant poussettes et fauteuils — photos",formats:"Post photo interpellation, story",canaux:["F","I"],cible:"Familles",freq:"Mensuel"},
+  {axe:"Mobilités",tag:"t-bleu",sujet:"Bus & transports en commun",angle:"Fréquence, vacances scolaires, desserte du Crès vers Montpellier",formats:"Post question aux Cressois, article NL",canaux:["F","N"],cible:"Actifs",freq:"Rentrée + été"},
+  {axe:"Mobilités",tag:"t-bleu",sujet:"Sécurité piétons autour des écoles",angle:"Trajets école–maison : points dangereux, signalement",formats:"Micro-trottoir parents, carte terrain",canaux:["F","I"],cible:"Familles",freq:"Rentrée scolaire"},
+  {axe:"Social",tag:"t-teal",sujet:"C'est quoi vraiment le logement social ?",angle:"Pédagogie : le couple au SMIC, le senior isolé, pas la Paillade",formats:"Série IG Partie 1/2/3, article NL long",canaux:["I","L","N"],cible:"Tous",freq:"1 série (automne 2026)"},
+  {axe:"Social",tag:"t-teal",sujet:"Services aux seniors",angle:"Permanences numériques, débroussaillement, repas des aînés, Nouvel Essor",formats:"Post descriptif, vidéo témoignage",canaux:["F"],cible:"Seniors",freq:"Mensuel"},
+  {axe:"Social",tag:"t-teal",sujet:"EHPAD & vie intergénérationnelle",angle:"Intégrer les résidents à la vie du Crès : actions, événements, parcours PMR",formats:"Photo reportage, post chaleureux",canaux:["F","I"],cible:"Seniors",freq:"Bimensuel"},
+  {axe:"Social",tag:"t-teal",sujet:"Jeunesse & périscolaire",angle:"MJC, animateurs, ouverture salles vacances — ce qui manque vs ce qu'on proposerait",formats:"Post question aux parents, article NL",canaux:["F","N"],cible:"Familles",freq:"Rentrée + vacances"},
+  {axe:"Social",tag:"t-teal",sujet:"Petite enfance",angle:"Crèche, maison des 1000 premiers jours — ce que vivent les jeunes parents",formats:"Témoignage, post pédagogique",canaux:["F","I"],cible:"Familles",freq:"Ponctuel"},
+  {axe:"Social",tag:"t-teal",sujet:"Sport & accès pour tous",angle:"Équipements sportifs, créneaux associatifs, vacances scolaires",formats:"Photo terrain, post interpellation",canaux:["F","I"],cible:"Familles",freq:"Vacances scolaires"},
+  {axe:"Social",tag:"t-teal",sujet:"Consultation citoyenne annuelle",angle:"On vous a demandé, voici ce que vous avez répondu",formats:"Infographie résultats, NL complète, post FB",canaux:["F","I","L","N"],cible:"Tous",freq:"Annuel (automne)"},
+  {axe:"Terrain",tag:"t-gray",sujet:"Présence aux événements associatifs",angle:"On était là. Les élus de la mairie ? À vérifier.",formats:"Photo sobre, story, post discret",canaux:["F","I"],cible:"Tous",freq:"Hebdo"},
+  {axe:"Terrain",tag:"t-gray",sujet:"Micro-trottoir au marché",angle:"Question du mois posée aux Cressois — réactions vraies, sans filtre",formats:"Vidéo courte 30–60s, story IG",canaux:["I","F"],cible:"Tous",freq:"Mensuel"},
+  {axe:"Terrain",tag:"t-gray",sujet:"Sortie de CM — débrief vidéo",angle:"Dans les 48h : ce qui s'est passé, ce qui nous a interpellés",formats:"Vidéo 1–2 min debout devant la mairie",canaux:["I","F"],cible:"Tous",freq:"Après chaque CM"},
+  {axe:"Terrain",tag:"t-gray",sujet:"Prise de parole tournante des membres",angle:"Chaque mois, 2 membres filmés sur 1 sujet — montrer l'équipe",formats:"Vidéo courte 30s, story, reel",canaux:["I","F"],cible:"Tous",freq:"Mensuel"},
+  {axe:"Terrain",tag:"t-gray",sujet:"Photos de terrain quotidien",angle:"Ce qu'on voit en habitant le Crès : trottoir cassé, lac propre ou sale...",formats:"Photo brute + légende courte",canaux:["F","I"],cible:"Tous",freq:"Hebdo"},
+  {axe:"Terrain",tag:"t-gray",sujet:"Bilan annuel de l'opposition",angle:"Combien de CM couverts, de questions posées, d'habitants contactés",formats:"Infographie NL + LinkedIn, post FB",canaux:["F","L","N"],cible:"Tous",freq:"Annuel (déc.)"},
+];
+
+const canalMap={F:{cls:'pf',lbl:'F'},I:{cls:'pi',lbl:'I'},L:{cls:'pl',lbl:'L'},N:{cls:'pn',lbl:'N'},S:{cls:'ps',lbl:'S'},T:{cls:'pt',lbl:'T'}};
+
+function canaux(arr){return arr.map(c=>`<span class="pill-canal ${canalMap[c].cls}" title="${{F:'Facebook',I:'Instagram',L:'LinkedIn',N:'Newsletter',S:'Snapchat',T:'TikTok'}[c]}">${canalMap[c].lbl}</span>`).join('')}
+
+function render(data){
+  const tbody=document.getElementById('tbody');
+  if(!data.length){tbody.innerHTML=`<tr><td colspan="7" style="text-align:center;padding:24px;color:var(--color-text-secondary);font-size:13px">Aucun sujet ne correspond aux filtres</td></tr>`;return}
+  let axes=[...new Set(data.map(r=>r.axe))];
+  let html='';
+  axes.forEach(axe=>{
+    let rows=data.filter(r=>r.axe===axe);
+    html+=`<tr class="grp-label-row"><td colspan="7" class="grp-label" style="position:sticky;left:0">${axe.toUpperCase()} — ${rows.length} sujet${rows.length>1?'s':''}</td></tr>`;
+    rows.forEach(r=>{
+      html+=`<tr>
+        <td><span class="tag ${r.tag}">${r.axe}</span></td>
+        <td style="font-weight:500;color:var(--color-text-primary)">${r.sujet}</td>
+        <td style="color:var(--color-text-secondary)">${r.angle}</td>
+        <td style="color:var(--color-text-secondary)">${r.formats}</td>
+        <td>${canaux(r.canaux)}</td>
+        <td><span style="font-size:11px;color:var(--color-text-secondary)">${r.cible}</span></td>
+        <td class="freq">${r.freq}</td>
+      </tr>`;
+    });
+  });
+  tbody.innerHTML=html;
+  document.getElementById('count-label').textContent=data.length+' sujet'+(data.length>1?'s':'');
+}
+
+function filter(){
+  const axe=document.getElementById('fil-axe').value;
+  const canal=document.getElementById('fil-canal').value;
+  const cible=document.getElementById('fil-cible').value;
+  const q=document.getElementById('fil-search').value.toLowerCase();
+  const res=D.filter(r=>{
+    if(axe && r.axe!==axe) return false;
+    if(canal && !r.canaux.includes(canal)) return false;
+    if(cible && r.cible!==cible && r.cible!=='Tous') return false;
+    if(q && !r.sujet.toLowerCase().includes(q) && !r.angle.toLowerCase().includes(q)) return false;
+    return true;
+  });
+  render(res);
+}
+render(D);
+</script>
